@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 $root='C:\Users\Admin\Desktop\RICE\fotolab\src'
 $p=Join-Path $root 'StorageAudit.tsx'
 $s=[IO.File]::ReadAllText($p)
-$s=[regex]::Replace($s,"\r\n","\n")
+$s=$s.Replace("`r`n","`n")
 if($s.Contains('beginPreviewRun(targets.length, session.user.id, "storage_audit")')){'STORAGE_AUDIT_JOURNAL=ALREADY_PATCHED';exit 0}
 function ReplaceUnique([string]$src,[string]$old,[string]$new,[string]$tag){
   $i=$src.IndexOf($old,[StringComparison]::Ordinal)
