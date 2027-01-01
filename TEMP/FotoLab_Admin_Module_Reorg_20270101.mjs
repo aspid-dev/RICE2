@@ -29,7 +29,7 @@ admin = admin.slice(0, albumStart) + admin.slice(albumEnd);
 
 const oldMediaHeading = [
   '          <div className="cms-admin-group-heading">',
-  '            <h2 id="cms-madin-media-title">Фотографии и альбомы</h2>',
+  '            <h2 id="cms-admin-media-title">Фотографии и альбомы</h2>',
   '            <p>Загрузка оригиналов и выбор папки назначения. Публичные альбомы формируются отдельно по превью Tigris.</p>',
   '          </div>'
 ].join("\n");
@@ -40,7 +40,7 @@ const newPipelineHeading = [
   '          </div>'
 ].join("\n");
 admin = once(admin, oldMediaHeading, newPipelineHeading, "pipeline-heading");
-admin = once(admin, 'className="cms-admin-group cms-admin-group-media" aria-labelledby="cms-madin-media-title"', 'className="cms-admin-group cms-admin-group-pipeline" aria-labelledby="cms-admin-pipeline-title"', "pipeline-wrapper");
+admin = once(admin, 'className="cms-admin-group cms-admin-group-media" aria-labelledby="cms-admin-media-title"', 'className="cms-admin-group cms-admin-group-pipeline" aria-labelledby="cms-admin-pipeline-title"', "pipeline-wrapper");
 
 const folderUi = [
   '          <div className="cms-inline"><input value={newFolder} onChange={e => setNewFolder(e.target.value)} placeholder="Имя папки в MEGA"/><button className="cms-primary" disabled={busy} onClick={() => void createFolder()}><FolderPlus size={16}/> Создать папку</button></div>',
