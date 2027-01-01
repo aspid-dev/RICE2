@@ -96,30 +96,30 @@ $uploadAddition = @'
 $uploadAddition = $uploadAddition.TrimEnd()
 $text = $text.Replace($uploadAnchor,$uploadAddition)
 
-$oldCatalog = @'
-        <div className="cms-section-card">
-          <h2>Каталоги</h2>
-          <div className="cms-inline"><input value={newFolder} onChange={e => setNewFolder(e.target.value)} placeholder="Название нового каталога"/><button className="cms-primary" disabled={busy} onClick={() => void createFolder()}><FolderPlus size={16}/> Создать</button><button className="cms-secondary" disabled={busy || catalogsRefreshing} onClick={() => void refreshCatalogs()}><RefreshCw size={16}/> {catalogsRefreshing ? "Обновление…" : "Обновить"}</button></div>
-          <p>Каталогов: {listing.folders.length}</p>
-          {catalogError && <p className="cms-error" role="alert">{catalogError}</p>}
-          {listing.folders.map(folder => <div className="cms-file-row" key={folder}><span>{folder}</span></div>)}
-        </div>
-'@
-$newCatalog = @'
-        <div className="cms-section-card">
-          <div className="cms-heading-row"><h2>Альбомы сайта</h2><button className="cms-secondary" disabled={catalogsRefreshing} onClick={() => void refreshCatalogs()}><RefreshCw size={16}/> {catalogsRefreshing ? "Обновление…" : "Обновить"}</button></div>
-          <p>Публичные альбомы из Tigris. Группировка совпадает с главной страницей: уникальные thumb-превью по первому каталогу пути.</p>
-          <p>Альбомов: {publicAlbums.length} · Фотографий: {publicAlbums.reduce((sum, item) => sum + item.count, 0)}</p>
-          {catalogUpdatedAt && <small className="cms-hint">Ответ получен: {new Date(catalogUpdatedAt).toLocaleString("ru-RU")} · серверный кэш может сохранять ответ до 30 секунд.</small>}
-          {catalogError && <p className="cms-error" role="alert">{catalogError}</p>}
-          {catalogWarning && <p className="cms-error" role="alert">{catalogWarning}</p>}
-          {!publicAlbums.length && !catalogsRefreshing && !catalogError
-            ? <p>Публичных альбомов пока нет.</p>
-            : publicAlbums.map(item => <div className="cms-file-row" key={item.path || "__root__"}><span><strong>{item.title}</strong><small className="cms-hint">Путь: {item.path || "[корень]"}</small></span><strong>{item.count} фото</strong></div>)}
-        </div>
-'@
+$oldCatalog = @(
+'        <div className="cms-section-card">',
+'          <h2>Каталоги</h2>',
+'          <div className="cms-inline"><input value={newFolder} onChange={e => setNewFolder(e.target.value)} placeholder="Название нового каталога"/><button className="cms-primary" disabled={busy} onClick={() => void createFolder()}><FolderPlus size={16}/> Создать</button><button className="cms-secondary" disabled={busy || catalogsRefreshing} onClick={() => void refreshCatalogs()}><RefreshCw size={16}/> {catalogsRefreshing ? "Обновление…" : "Обновить"}</button></div>',
+'          <p>Каталогов: {listing.folders.length}</p>',
+'          {catalogError && <p className="cms-error" role="alert">{catalogError}</p>}',
+'          {listing.folders.map(folder => <div className="cms-file-row" key={folder}><span>{folder}</span></div>)}',
+'        </div>'
+) -join $nl
+$newCatalog = @(
+'        <div className="cms-section-card">',
+'          <div className="cms-heading-row"><h2>Альбомы сайта</h2><button className="cms-secondary" disabled={catalogsRefreshing} onClick={() => void refreshCatalogs()}><RefreshCw size={16}/> {catalogsRefreshing ? "Обновление…" : "Обновить"}</button></div>',
+'          <p>Публичные альбомы из Tigris. Группировка совпадает с главной страницей: уникальные thumb-превью по первому каталогу пути.</p>',
+'          <p>Альбомов: {publicAlbums.length} · Фотографий: {publicAlbums.reduce((sum, item) => sum + item.count, 0)}</p>',
+'          {catalogUpdatedAt && <small className="cms-hint">Ответ получен: {new Date(catalogUpdatedAt).toLocaleString("ru-RU")} · серверный кэш может сохранять ответ до 30 секунд.</small>}',
+'          {catalogError && <p className="cms-error" role="alert">{catalogError}</p>}',
+'          {catalogWarning && <p className="cms-error" role="alert">{catalogWarning}</p>}',
+'          {!publicAlbums.length && !catalogsRefreshing && !catalogError',
+'            ? <p>Публичных альбомов пока нет.</p>',
+'            : publicAlbums.map(item => <div className="cms-file-row" key={item.path || "__root__"}><span><strong>{item.title}</strong><small className="cms-hint">Путь: {item.path || "[корень]"}</small></span><strong>{item.count} фото</strong></div>)}',
+'        </div>'
+) -join $nl
 if (([regex]::Matches($text,[regex]::Escape($oldCatalog))).Count -ne 1) { throw "Catalog UI block anchor not found exactly once." }
-$text = $text.Replace($oldCatalog,$newCatalog.TrimEnd())
+$text = $text.Replace($oldCatalog,$newCatalog)
 
 $finish = '      if (!report.length) setFiles([]);' + $nl + '      await refresh();'
 if (-not $text.Contains($finish)) { throw "Upload completion anchor not found." }
