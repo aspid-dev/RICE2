@@ -4,7 +4,7 @@ $p=Join-Path $root 'StorageAudit.tsx'
 $s=[IO.File]::ReadAllText($p)
 $s=[regex]::Replace($s,"\r\n","\n")
 if($s.Contains('beginPreviewRun(targets.length, session.user.id, "storage_audit")')){'STORAGE_AUDIT_JOURNAL=ALREADY_PATCHED';exit 0}
-function R([string]$src,[string]$old,[string]$new,[string]$tag){
+function ReplaceOnceText([string]$src,[string]$old,[string]$new,[string]$tag){
   $i=$src.IndexOf($old,[StringComparison]::Ordinal)
   if($i -lt 0){throw "ANCHOR_NOT_FOUND:$tag"}
   if($src.IndexOf($old,$i+$old.Length,[StringComparison]::Ordinal) -ge 0){throw "ANCHOR_NOT_UNIQUE:$tag"}
@@ -12,8 +12,8 @@ function R([string]$src,[string]$old,[string]$new,[string]$tag){
 }
 $imp='import { makeWebp } from "./lib/image-processing";'
 if(!$s.Contains($imp)){throw 'IMPORT_ANCHOR_MISSING'}
-$s=R $s $imp ($imp+[Environment]::NewLine+'import { beginPreviewRun, beginPreviewAttempt, updatePreviewAttempt, finishPreviewRun } from "./lib/preview-generation-tracker";') 'import'
-$s=R $s '    const failures: string[] = [];' @'
+$s=ReplaceOnceText $s $imp ($imp+[Environment]::NewLine+'import { beginPreviewRun, beginPreviewAttempt, updatePreviewAttempt, finishPreviewRun } from "./lib/preview-generation-tracker";') 'import'
+$s=ReplaceOnceText $s '    const failures: string[] = [];' @'
     const failures: string[] = [];
     const previewJournalRun = await beginPreviewRun(targets.length, session.user.id, "storage_audit");
     let journalAttempted = 0;
@@ -22,7 +22,7 @@ $s=R $s '    const failures: string[] = [];' @'
     let journalFailedFiles = 0;
     let journalPartialFiles = 0;
 '@ 'run-counters'
-$s=R $s '        const row = targets[index];' @'
+$s=ReplaceOnceText $s '        const row = targets[index];' @'
         const row = targets[index];
         const journalAttemptId = await beginPreviewAttempt(previewJournalRun, row.originalPath);
         if (journalAttemptId) journalAttempted++;
@@ -33,17 +33,17 @@ $s=R $s '        const row = targets[index];' @'
         let webpStarted = false;
         let webpCreated = false;
 '@ 'attempt-start'
-$s=R $s '          const source = await fetch("/api/mega/admin/source?path="' @'
+$s=ReplaceOnceText $s '          const source = await fetch("/api/mega/admin/source?path="' @'
           if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId,
             { source_requested_at: new Date().toISOString(), last_stage: "source_requested" });
           const source = await fetch("/api/mega/admin/source?path="
 '@ 'source-request'
-$s=R $s '          const original = await source.blob();' @'
+$s=ReplaceOnceText $s '          const original = await source.blob();' @'
           const original = await source.blob();
           if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId,
             { source_downloaded_at: new Date().toISOString(), source_bytes: original.size, last_stage: "source_downloaded" });
 '@ 'source-downloaded'
-$s=R $s '            if (variant.exists) continue;' @'
+$s=ReplaceOnceText $s '            if (variant.exists) continue;' @'
             if (variant.exists) {
               journalExistingForFile++;
               if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId,
@@ -57,7 +57,7 @@ $s=R $s '            if (variant.exists) continue;' @'
                 { webp_started_at: new Date().toISOString(), last_stage: "webp_started" });
             }
 '@ 'existing-and-webp-start'
-$s=R $s '            const webp = await makeWebp(original, variant.maxSide, variant.quality);' @'
+$s=ReplaceOnceText $s '            const webp = await makeWebp(original, variant.maxSide, variant.quality);' @'
             const webp = await makeWebp(original, variant.maxSide, variant.quality);
             if (journalAttemptId && !webpCreated) {
               webpCreated = true;
@@ -68,7 +68,7 @@ $s=R $s '            const webp = await makeWebp(original, variant.maxSide, vari
             if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId,
               variant.kind === "thumb" ? { thumb_upload_started_at: new Date().toISOString(), last_stage: "thumb_upload_started" } : { hover_upload_started_at: new Date().toISOString(), last_stage: "hover_upload_started" });
 '@ 'webp-created-and-upload-start'
-$s=R $s @'
+$s=ReplaceOnceText $s @'
             if (result.created) created++;
             else alreadyPresent++;
 '@ @'
@@ -85,7 +85,7 @@ $s=R $s @'
                 ? { thumb_saved_at: wasCreated ? new Date().toISOString() : null, thumb_bytes: webp.size, thumb_created: wasCreated, last_stage: "thumb_saved" }
                 : { hover_saved_at: wasCreated ? new Date().toISOString() : null, hover_bytes: webp.size, hover_created: wasCreated, last_stage: "hover_saved" });
 '@ 'save-result'
-$s=R $s '        } catch (cause) {' @'
+$s=ReplaceOnceText $s '        } catch (cause) {' @'
           const skipped = journalCreatedForFile === 0 && journalExistingForFile >= 2;
           if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId, {
             status: skipped ? "skipped" : "completed",
@@ -97,7 +97,7 @@ $s=R $s '        } catch (cause) {' @'
         } catch (cause) {
 '@ 'attempt-success'
 # Add failure bookkeeping immediately before the existing failures.push.
-$s=R $s '          failures.push(row.originalPath + ": "' @'
+$s=ReplaceOnceText $s '          failures.push(row.originalPath + ": "' @'
           journalErrorMessage = cause instanceof Error ? cause.message : "Preview repair failed.";
           const partial = journalCreatedForFile + journalExistingForFile > 0;
           if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId, {
@@ -111,7 +111,7 @@ $s=R $s '          failures.push(row.originalPath + ": "' @'
           else journalFailedFiles++;
           failures.push(row.originalPath + ": "
 '@ 'attempt-failure'
-$s=R $s '      await runPreviewCheck(true);' @'
+$s=ReplaceOnceText $s '      await runPreviewCheck(true);' @'
       await finishPreviewRun(previewJournalRun, {
         attemptedFiles: journalAttempted,
         createdPairs: journalCreatedPairs,
