@@ -68,7 +68,10 @@ $s=R $s '            const webp = await makeWebp(original, variant.maxSide, vari
             if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId,
               variant.kind === "thumb" ? { thumb_upload_started_at: new Date().toISOString(), last_stage: "thumb_upload_started" } : { hover_upload_started_at: new Date().toISOString(), last_stage: "hover_upload_started" });
 '@ 'webp-created-and-upload-start'
-$s=R $s '            if (result.created) created++;' @'
+$s=R $s @'
+            if (result.created) created++;
+            else alreadyPresent++;
+'@ @'
             const wasCreated = result.created === true;
             if (wasCreated) {
               created++;
