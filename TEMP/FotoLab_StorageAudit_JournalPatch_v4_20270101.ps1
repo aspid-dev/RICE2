@@ -67,7 +67,7 @@ $s=ReplaceUnique $s '            const webp = await makeWebp(original, variant.m
             if (journalAttemptId) await updatePreviewAttempt(previewJournalRun, journalAttemptId,
               variant.kind === "thumb" ? { thumb_upload_started_at: new Date().toISOString(), last_stage: "thumb_upload_started" } : { hover_upload_started_at: new Date().toISOString(), last_stage: "hover_upload_started" });
 '@ 'webp-stage'
-$old='            if (result.created) created++;'+[Environment]::NewLine+'            else alreadyPresent++;'
+$old="            if (result.created) created++;`n            else alreadyPresent++;"
 $new=@'
             const wasCreated = result.created === true;
             if (wasCreated) {
