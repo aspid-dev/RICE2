@@ -9,7 +9,7 @@ if (!fs.existsSync(sourcePath)) throw new Error("ADMINCMS_NOT_FOUND");
 const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
 const backup = sourcePath + ".pre-public-albums-" + stamp + ".bak";
 const original = fs.readFileSync(sourcePath, "utf8");
-let text = original;
+let text = original.replace(/\r\n/g, "\n");
 
 function replaceExactly(source, oldValue, newValue, label) {
   const count = source.split(oldValue).length - 1;
