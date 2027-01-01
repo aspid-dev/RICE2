@@ -88,7 +88,12 @@ if (-not $text.Contains("void refreshCatalogs(); }, [isAdmin]")) {
 
 $uploadAnchor = '<label>Каталог назначения<select value={album} onChange={e => setAlbum(e.target.value)}><option value="">Корень Originals</option>{listing.folders.map(folder => <option key={folder} value={folder}>{folder}</option>)}</select></label>'
 if (([regex]::Matches($text,[regex]::Escape($uploadAnchor))).Count -ne 1) { throw "MEGA upload selector anchor ambiguous." }
-$uploadAddition = $uploadAnchor + $nl + '          <div className="cms-inline"><input value={newFolder} onChange={e => setNewFolder(e.target.value)} placeholder="Имя папки в MEGA"/><button className="cms-primary" disabled={busy} onClick={() => void createFolder()}><FolderPlus size={16}/> Создать папку</button></div>' + $nl + '          <small className="cms-hint">Это папка архива MEGA, а не публичный альбом. Альбом появится на сайте после появления фотографий и thumb-превью в Tigris.</small>'
+$uploadAddition = @'
+<label>Каталог назначения<select value={album} onChange={e => setAlbum(e.target.value)}><option value="">Корень Originals</option>{listing.folders.map(folder => <option key={folder} value={folder}>{folder}</option>)}</select></label>
+          <div className="cms-inline"><input value={newFolder} onChange={e => setNewFolder(e.target.value)} placeholder="Имя папки в MEGA"/><button className="cms-primary" disabled={busy} onClick={() => void createFolder()}><FolderPlus size={16}/> Создать папку</button></div>
+          <small className="cms-hint">Это папка архива MEGA, а не публичный альбом. Альбом появится на сайте после появления фотографий и thumb-превью в Tigris.</small>
+'@
+$uploadAddition = $uploadAddition.TrimEnd()
 $text = $text.Replace($uploadAnchor,$uploadAddition)
 
 $oldCatalog = @'
